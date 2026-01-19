@@ -1,0 +1,190 @@
+# RSS Feeds Configuration for News and Claims Monitor
+# Mix of UK and global news sources with publicly available RSS feeds
+
+feeds:
+  # === UK News ===
+  - name: "BBC News - Top Stories"
+    url: "https://feeds.bbci.co.uk/news/rss.xml"
+    outlet: "BBC News"
+    domain: "bbc.co.uk"
+
+  - name: "BBC News - World"
+    url: "https://feeds.bbci.co.uk/news/world/rss.xml"
+    outlet: "BBC News"
+    domain: "bbc.co.uk"
+
+  - name: "BBC News - UK"
+    url: "https://feeds.bbci.co.uk/news/uk/rss.xml"
+    outlet: "BBC News"
+    domain: "bbc.co.uk"
+
+  - name: "The Guardian - World"
+    url: "https://www.theguardian.com/world/rss"
+    outlet: "The Guardian"
+    domain: "theguardian.com"
+
+  - name: "The Guardian - UK News"
+    url: "https://www.theguardian.com/uk-news/rss"
+    outlet: "The Guardian"
+    domain: "theguardian.com"
+
+  - name: "The Guardian - Politics"
+    url: "https://www.theguardian.com/politics/rss"
+    outlet: "The Guardian"
+    domain: "theguardian.com"
+
+  - name: "Sky News - Home"
+    url: "https://feeds.skynews.com/feeds/rss/home.xml"
+    outlet: "Sky News"
+    domain: "news.sky.com"
+
+  - name: "Sky News - World"
+    url: "https://feeds.skynews.com/feeds/rss/world.xml"
+    outlet: "Sky News"
+    domain: "news.sky.com"
+
+  - name: "The Independent - News"
+    url: "https://www.independent.co.uk/news/rss"
+    outlet: "The Independent"
+    domain: "independent.co.uk"
+
+  - name: "Reuters - Top News"
+    url: "https://www.reutersagency.com/feed/?best-topics=top-news&post_type=best"
+    outlet: "Reuters"
+    domain: "reuters.com"
+
+  - name: "Reuters - World"
+    url: "https://www.reutersagency.com/feed/?best-regions=world&post_type=best"
+    outlet: "Reuters"
+    domain: "reuters.com"
+
+  # === US News ===
+  - name: "NPR News"
+    url: "https://feeds.npr.org/1001/rss.xml"
+    outlet: "NPR"
+    domain: "npr.org"
+
+  - name: "NPR - World"
+    url: "https://feeds.npr.org/1004/rss.xml"
+    outlet: "NPR"
+    domain: "npr.org"
+
+  - name: "Associated Press - Top News"
+    url: "https://rsshub.app/apnews/topics/apf-topnews"
+    outlet: "Associated Press"
+    domain: "apnews.com"
+
+  - name: "PBS NewsHour"
+    url: "https://www.pbs.org/newshour/feeds/rss/headlines"
+    outlet: "PBS NewsHour"
+    domain: "pbs.org"
+
+  - name: "ABC News - Top Stories"
+    url: "https://abcnews.go.com/abcnews/topstories"
+    outlet: "ABC News"
+    domain: "abcnews.go.com"
+
+  - name: "CBS News - Top Stories"
+    url: "https://www.cbsnews.com/latest/rss/main"
+    outlet: "CBS News"
+    domain: "cbsnews.com"
+
+  # === International ===
+  - name: "Al Jazeera - News"
+    url: "https://www.aljazeera.com/xml/rss/all.xml"
+    outlet: "Al Jazeera"
+    domain: "aljazeera.com"
+
+  - name: "France24 - World"
+    url: "https://www.france24.com/en/rss"
+    outlet: "France24"
+    domain: "france24.com"
+
+  - name: "DW News"
+    url: "https://rss.dw.com/rdf/rss-en-all"
+    outlet: "Deutsche Welle"
+    domain: "dw.com"
+
+  - name: "The Globe and Mail - World"
+    url: "https://www.theglobeandmail.com/arc/outboundfeeds/rss/category/world/"
+    outlet: "The Globe and Mail"
+    domain: "theglobeandmail.com"
+
+  - name: "ABC Australia - Just In"
+    url: "https://www.abc.net.au/news/feed/2942460/rss.xml"
+    outlet: "ABC Australia"
+    domain: "abc.net.au"
+
+  - name: "Times of India - Top Stories"
+    url: "https://timesofindia.indiatimes.com/rssfeedstopstories.cms"
+    outlet: "Times of India"
+    domain: "timesofindia.indiatimes.com"
+
+  - name: "Japan Times"
+    url: "https://www.japantimes.co.jp/feed/"
+    outlet: "Japan Times"
+    domain: "japantimes.co.jp"
+
+  - name: "South China Morning Post"
+    url: "https://www.scmp.com/rss/91/feed"
+    outlet: "South China Morning Post"
+    domain: "scmp.com"
+
+  # === Technology ===
+  - name: "Ars Technica"
+    url: "https://feeds.arstechnica.com/arstechnica/index"
+    outlet: "Ars Technica"
+    domain: "arstechnica.com"
+
+  - name: "The Verge"
+    url: "https://www.theverge.com/rss/index.xml"
+    outlet: "The Verge"
+    domain: "theverge.com"
+
+  - name: "Wired"
+    url: "https://www.wired.com/feed/rss"
+    outlet: "Wired"
+    domain: "wired.com"
+
+  # === Business ===
+  - name: "Financial Times - World"
+    url: "https://www.ft.com/world?format=rss"
+    outlet: "Financial Times"
+    domain: "ft.com"
+
+  - name: "CNBC - Top News"
+    url: "https://www.cnbc.com/id/100003114/device/rss/rss.html"
+    outlet: "CNBC"
+    domain: "cnbc.com"
+
+  - name: "Bloomberg - Markets"
+    url: "https://feeds.bloomberg.com/markets/news.rss"
+    outlet: "Bloomberg"
+    domain: "bloomberg.com"
+
+  # === Science ===
+  - name: "Nature News"
+    url: "https://www.nature.com/nature.rss"
+    outlet: "Nature"
+    domain: "nature.com"
+
+  - name: "Science Magazine"
+    url: "https://www.science.org/rss/news_current.xml"
+    outlet: "Science Magazine"
+    domain: "science.org"
+
+  - name: "New Scientist"
+    url: "https://www.newscientist.com/feed/home/"
+    outlet: "New Scientist"
+    domain: "newscientist.com"
+
+  # === Additional Global Sources ===
+  - name: "The Economist - Latest"
+    url: "https://www.economist.com/latest/rss.xml"
+    outlet: "The Economist"
+    domain: "economist.com"
+
+  - name: "Politico - Top Stories"
+    url: "https://www.politico.com/rss/politicopicks.xml"
+    outlet: "Politico"
+    domain: "politico.com"

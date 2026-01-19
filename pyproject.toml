@@ -1,0 +1,81 @@
+[project]
+name = "news-claims-monitor"
+version = "0.1.0"
+description = "MVP for monitoring news articles, clustering stories, and tracking claims"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    # Web frameworks
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "streamlit>=1.28.0",
+
+    # Database
+    "sqlalchemy>=2.0.0",
+    "psycopg2-binary>=2.9.9",
+    "alembic>=1.12.0",
+    "pgvector>=0.2.4",
+
+    # Task queue
+    "redis>=5.0.0",
+    "rq>=1.15.0",
+    "rq-scheduler>=0.13.0",
+
+    # RSS and web scraping
+    "feedparser>=6.0.10",
+    "httpx>=0.25.0",
+    "trafilatura>=1.6.0",
+    "readability-lxml>=0.8.1",
+
+    # ML and embeddings
+    "sentence-transformers>=2.2.0",
+    "numpy>=1.24.0",
+    "scikit-learn>=1.3.0",
+    "hdbscan>=0.8.33",
+
+    # Utilities
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "pyyaml>=6.0.1",
+    "python-dotenv>=1.0.0",
+    "tenacity>=8.2.0",
+    "structlog>=23.2.0",
+
+    # NLP for claim extraction
+    "spacy>=3.7.0",
+    "nltk>=3.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.1.0",
+    "httpx>=0.25.0",
+    "testcontainers>=3.7.0",
+]
+llm = [
+    "openai>=1.3.0",
+    "anthropic>=0.7.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
