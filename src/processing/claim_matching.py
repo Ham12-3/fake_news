@@ -55,13 +55,13 @@ class ClaimMatcher:
         query = text(
             """
             SELECT id, text, article_id, embedding, confidence, created_at,
-                   1 - (embedding <=> :embedding::vector) as similarity
+                   1 - (embedding <=> CAST(:embedding AS vector)) as similarity
             FROM claims
             WHERE embedding IS NOT NULL
             """
             + (f" AND id != {exclude_claim_id}" if exclude_claim_id else "")
             + """
-            ORDER BY embedding <=> :embedding::vector
+            ORDER BY embedding <=> CAST(:embedding AS vector)
             LIMIT :limit
             """
         )

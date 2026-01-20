@@ -67,6 +67,33 @@ class StoryClustering:
         date_start = target_date.replace(hour=0, minute=0, second=0, microsecond=0)
         date_end = date_start + timedelta(days=1)
 
+        # Delete existing clusters for this date to avoid duplicates
+        existing_clusters = (
+            self.db.query(Cluster)
+            .filter(
+                and_(
+                    Cluster.date >= date_start,
+                    Cluster.date < date_end,
+                )
+            )
+            .all()
+        )
+        if existing_clusters:
+            for cluster in existing_clusters:
+                # Delete cluster-article relationships first
+                self.db.query(ClusterArticle).filter(
+                    ClusterArticle.cluster_id == cluster.id
+                ).delete()
+            # Delete the clusters
+            self.db.query(Cluster).filter(
+                and_(
+                    Cluster.date >= date_start,
+                    Cluster.date < date_end,
+                )
+            ).delete()
+            self.db.commit()
+            logger.info("Deleted existing clusters for date", count=len(existing_clusters))
+
         articles = (
             self.db.query(Article)
             .filter(

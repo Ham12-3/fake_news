@@ -2,7 +2,7 @@
 """Run the RQ scheduler for periodic tasks."""
 
 import sys
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 # Add project root to path
@@ -51,7 +51,7 @@ def main():
 
     # Schedule ingestion pipeline every 15 minutes
     scheduler.schedule(
-        scheduled_time=timedelta(seconds=10),  # Start after 10 seconds
+        scheduled_time=datetime.now(timezone.utc) + timedelta(seconds=10),  # Start after 10 seconds
         func="src.worker.tasks.run_full_pipeline",
         interval=settings.ingestion_interval_minutes * 60,
         repeat=None,  # Repeat forever

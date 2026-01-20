@@ -32,6 +32,105 @@ services:
       timeout: 5s
       retries: 5
 
+  # Database migrations and seeding (runs once then exits)
+  migrate:
+    build: .
+    container_name: news_monitor_migrate
+    environment:
+      DATABASE_URL: postgresql://newsmonitor:newsmonitor_dev@postgres:5432/news_monitor
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head && python scripts/seed_feeds.py"
+    volumes:
+      - ./config:/app/config
+
+  # FastAPI server
+  api:
+    build: .
+    container_name: news_monitor_api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://newsmonitor:newsmonitor_dev@postgres:5432/news_monitor
+      REDIS_URL: redis://redis:6379/0
+      EMBEDDING_PROVIDER: local
+      EMBEDDING_MODEL: all-MiniLM-L6-v2
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+    volumes:
+      - ./config:/app/config
+    restart: unless-stopped
+
+  # RQ Worker for background tasks
+  worker:
+    build: .
+    container_name: news_monitor_worker
+    environment:
+      DATABASE_URL: postgresql://newsmonitor:newsmonitor_dev@postgres:5432/news_monitor
+      REDIS_URL: redis://redis:6379/0
+      EMBEDDING_PROVIDER: local
+      EMBEDDING_MODEL: all-MiniLM-L6-v2
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    command: python scripts/run_worker.py
+    volumes:
+      - ./config:/app/config
+    restart: unless-stopped
+
+  # RQ Scheduler for periodic tasks
+  scheduler:
+    build: .
+    container_name: news_monitor_scheduler
+    environment:
+      DATABASE_URL: postgresql://newsmonitor:newsmonitor_dev@postgres:5432/news_monitor
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    command: python scripts/run_scheduler.py
+    volumes:
+      - ./config:/app/config
+    restart: unless-stopped
+
+  # Streamlit Dashboard
+  dashboard:
+    build: .
+    container_name: news_monitor_dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      DATABASE_URL: postgresql://newsmonitor:newsmonitor_dev@postgres:5432/news_monitor
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    command: streamlit run src/dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+    volumes:
+      - ./config:/app/config
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   redis_data:

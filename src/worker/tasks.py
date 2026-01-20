@@ -185,7 +185,7 @@ def run_processing_pipeline() -> dict:
                 Article.processed == False,  # noqa: E712
                 Article.snippet.isnot(None),
             )
-            .limit(50)  # Process in batches
+            .limit(200)  # Process in batches (increased for faster catchup)
             .all()
         )
 
@@ -201,6 +201,8 @@ def run_processing_pipeline() -> dict:
         claim_matcher = ClaimMatcher(db)
 
         for article in articles:
+            # Store article_id before try block in case transaction fails
+            article_id = article.id
             try:
                 # Generate embedding for article
                 text_for_embedding = f"{article.title}. {article.snippet or ''}"
@@ -232,9 +234,11 @@ def run_processing_pipeline() -> dict:
                 # Mark article as processed
                 article.processed = True
                 stats["articles_processed"] += 1
+                db.commit()  # Commit after each successful article
 
             except Exception as e:
-                logger.error("Error processing article", article_id=article.id, error=str(e))
+                logger.error("Error processing article", article_id=article_id, error=str(e))
+                db.rollback()  # Rollback failed transaction to allow next article to process
                 continue
 
         db.commit()

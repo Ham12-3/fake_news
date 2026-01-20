@@ -38,23 +38,51 @@ def get_db() -> Session:
     return get_db_session()
 
 
+def navigate_to(page: str, cluster_id: int = None):
+    """Navigate to a page, optionally with a cluster ID."""
+    st.session_state.current_page = page
+    if cluster_id is not None:
+        st.session_state.selected_cluster_id = cluster_id
+
+
 def main():
     """Main dashboard application."""
     st.title("📰 News & Claims Monitor")
 
+    # Initialize session state for navigation
+    if "selected_cluster_id" not in st.session_state:
+        st.session_state.selected_cluster_id = None
+    if "current_page" not in st.session_state:
+        st.session_state.current_page = "Today's Stories"
+
     # Sidebar navigation
     st.sidebar.title("Navigation")
-    page = st.sidebar.radio(
-        "Go to",
-        ["Today's Stories", "Story Detail", "Claim Explorer"],
-        index=0,
-    )
 
-    if page == "Today's Stories":
+    page_options = ["Today's Stories", "Story Detail", "Claim Explorer"]
+
+    # Use callbacks for navigation buttons instead of radio
+    st.sidebar.markdown("---")
+    if st.sidebar.button("📅 Today's Stories", use_container_width=True):
+        st.session_state.current_page = "Today's Stories"
+        st.rerun()
+
+    if st.sidebar.button("📰 Story Detail", use_container_width=True):
+        st.session_state.current_page = "Story Detail"
+        st.rerun()
+
+    if st.sidebar.button("💬 Claim Explorer", use_container_width=True):
+        st.session_state.current_page = "Claim Explorer"
+        st.rerun()
+
+    st.sidebar.markdown("---")
+    st.sidebar.caption(f"Current: **{st.session_state.current_page}**")
+
+    # Route to the correct page
+    if st.session_state.current_page == "Today's Stories":
         show_todays_stories()
-    elif page == "Story Detail":
+    elif st.session_state.current_page == "Story Detail":
         show_story_detail()
-    elif page == "Claim Explorer":
+    elif st.session_state.current_page == "Claim Explorer":
         show_claim_explorer()
 
 
@@ -145,11 +173,16 @@ def show_todays_stories():
                     with col2:
                         st.caption(f"{outlet.name if outlet else 'Unknown'}")
 
-                # Link to detail page
+                # Link to detail page - use callback for reliable navigation
+                def go_to_story(cid=cluster.id):
+                    st.session_state.selected_cluster_id = cid
+                    st.session_state.current_page = "Story Detail"
+
                 st.button(
-                    f"View full story #{cluster.id}",
+                    f"View full story →",
                     key=f"story_{cluster.id}",
                     help="Click to see all articles and claims",
+                    on_click=go_to_story,
                 )
 
     finally:
@@ -160,13 +193,24 @@ def show_story_detail():
     """Display detailed view of a story cluster."""
     st.header("Story Detail")
 
-    # Get cluster ID from query params or input
-    cluster_id = st.number_input(
-        "Enter Story/Cluster ID",
-        min_value=1,
-        step=1,
-        help="Enter the cluster ID to view details",
-    )
+    # Check if we came from a "View full story" button click
+    selected_id = st.session_state.get("selected_cluster_id")
+
+    if selected_id:
+        # Show the selected story and provide option to change
+        st.info(f"Viewing Story #{selected_id}. Use the input below to view a different story.")
+        cluster_id = selected_id
+        # Clear after reading so user can navigate to different stories
+        st.session_state.selected_cluster_id = None
+    else:
+        # Manual entry mode
+        cluster_id = st.number_input(
+            "Enter Story/Cluster ID",
+            min_value=1,
+            step=1,
+            value=1,
+            help="Enter the cluster ID to view details",
+        )
 
     if not cluster_id:
         st.info("Enter a cluster ID to view story details")
@@ -245,7 +289,8 @@ def show_story_detail():
                 outlet = db.query(Outlet).get(article.outlet_id) if article else None
 
                 st.write(f"📌 {claim.text}")
-                st.caption(f"Source: {outlet.name if outlet else 'Unknown'} | Confidence: {claim.confidence:.2f if claim.confidence else 'N/A'}")
+                confidence_str = f"{claim.confidence:.2f}" if claim.confidence is not None else "N/A"
+                st.caption(f"Source: {outlet.name if outlet else 'Unknown'} | Confidence: {confidence_str}")
                 st.divider()
         else:
             st.info("No claims extracted for this story")
@@ -290,10 +335,10 @@ def show_claim_explorer():
 
                     sql = sql_text(
                         """
-                        SELECT id, 1 - (embedding <=> :embedding::vector) as similarity
+                        SELECT id, 1 - (embedding <=> CAST(:embedding AS vector)) as similarity
                         FROM claims
                         WHERE embedding IS NOT NULL
-                        ORDER BY embedding <=> :embedding::vector
+                        ORDER BY embedding <=> CAST(:embedding AS vector)
                         LIMIT 20
                         """
                     )

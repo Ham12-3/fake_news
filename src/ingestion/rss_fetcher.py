@@ -1,9 +1,11 @@
 """RSS feed fetcher with rate limiting and caching."""
 
 import hashlib
+import re
 import time
 from dataclasses import dataclass
 from datetime import datetime
+from html import unescape
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -17,6 +19,19 @@ from src.config import get_settings
 
 logger = structlog.get_logger(__name__)
 settings = get_settings()
+
+
+def strip_html_tags(text: str) -> str:
+    """Remove HTML tags and decode HTML entities from text."""
+    if not text:
+        return ""
+    # Remove HTML tags
+    clean = re.sub(r"<[^>]+>", "", text)
+    # Decode HTML entities
+    clean = unescape(clean)
+    # Normalize whitespace
+    clean = re.sub(r"\s+", " ", clean).strip()
+    return clean
 
 
 @dataclass
@@ -202,12 +217,12 @@ class RSSFetcher:
             except (TypeError, ValueError):
                 pass
 
-        # Get description/summary
+        # Get description/summary (strip HTML tags)
         description = None
-        if "summary" in entry:
-            description = entry.summary[:1000] if entry.summary else None
-        elif "description" in entry:
-            description = entry.description[:1000] if entry.description else None
+        if "summary" in entry and entry.summary:
+            description = strip_html_tags(entry.summary)[:1000]
+        elif "description" in entry and entry.description:
+            description = strip_html_tags(entry.description)[:1000]
 
         return FeedItem(
             title=title,
